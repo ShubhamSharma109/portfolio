@@ -1,71 +1,89 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Terminal } from 'lucide-react';
-import { navLinks, personal } from '../data/portfolioData';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { navLinks } from '../data/portfolioData';
 
-const Navbar = ({ onContactClick }) => {
+const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 30);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
-  const close = () => setOpen(false);
+  const closeMenu = () => {
+    setOpen(false);
+  };
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled
-        ? 'bg-slate-900/90 backdrop-blur-md'
+      className={`absolute inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled
+        ? 'pb-3 backdrop-blur-md'
         : 'bg-transparent'
         }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <a href="#home" className="flex items-center gap-2 text-white font-semibold">
-            <Terminal className="text-blue-500" size={22} />
-            <span className="font-mono">{personal.name.split(' ')[0]}<span className="text-blue-500">_</span></span>
+      {/* Desktop / Tablet */}
+      <div className="hidden items-center justify-between px-6 pt-3 md:flex md:px-10">
+        {navLinks.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            className="text-sm font-medium uppercase tracking-wider opacity-100 transition-opacity duration-200 hover:opacity-60 md:text-base lg:text-[1.15rem]"
+          >
+            {link.label}
           </a>
+        ))}
+      </div>
 
-          {/* Desktop */}
-          <div className="hidden md:flex items-center gap-1">
+      {/* Mobile */}
+      <div className="flex items-center justify-between px-5 py-5 md:hidden">
+        <a
+          href="#home"
+          onClick={closeMenu}
+          className="text-sm font-semibold uppercase tracking-wider"
+        >
+          Shubham
+        </a>
+
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="transition-opacity hover:opacity-60 cursor-pointer"
+        >
+          {open ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      <div
+        className={`overflow-hidden transition-all duration-500 md:hidden ${open
+          ? 'max-h-[500px] opacity-100'
+          : 'max-h-0 opacity-0'
+          }`}
+      >
+        <div className="border-t border-white/10 px-6 py-6 backdrop-blur-md">
+          <div className="flex flex-col gap-5">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="px-3 py-2 text-sm text-slate-300 hover:text-white transition-colors rounded-md"
+                onClick={closeMenu}
+                className="text-sm font-medium uppercase tracking-wider transition-opacity duration-200 hover:opacity-60"
               >
                 {link.label}
               </a>
             ))}
           </div>
-
-          {/* Mobile toggle */}
-          <button
-            onClick={() => setOpen(!open)}
-            className="md:hidden text-slate-200"
-          >
-            {open ? <X size={24} /> : <Menu size={24} />}
-          </button>
         </div>
       </div>
-
-      {/* Mobile menu */}
-      {open && (
-        <div className="md:hidden bg-slate-900 border-t border-slate-800 px-4 py-3 space-y-1">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={close}
-              className="block px-3 py-2.5 text-slate-300 hover:bg-slate-800 rounded-lg"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      )}
     </nav>
   );
 };

@@ -1,70 +1,133 @@
-import { GraduationCap, Award } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Award } from 'lucide-react';
 import { education, certifications } from '../data/portfolioData';
-import Section from './ui/Section';
-import SectionTitle from './ui/SectionTitle';
-import Badge from './ui/Badge';
+
+/**
+ * Lightweight fade/slide-in on scroll into view — local stand-in for
+ * Motion.FadeIn, matching the one used elsewhere in the site.
+ */
+const FadeIn = ({ children, delay = 0, y = 20, className = '' }) => {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        transform: visible ? 'translateY(0)' : `translateY(${y}px)`,
+        opacity: visible ? 1 : 0,
+        transition: `transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, opacity 0.8s ease-out ${delay}s`,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 const Education = () => {
   return (
-    <Section id="education">
-      <SectionTitle title="Education & Certifications" subtitle="Academic background and achievements" />
+    <section id="education" className="bg-[#0c0c0c] px-5 py-20 sm:px-8 sm:py-24 md:px-10 md:py-32">
 
-      <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+      {/* Heading */}
+      <FadeIn y={30} className="w-full">
+        <div className="relative w-full overflow-hidden text-center">
+
+          {/* Gradient text */}
+          <h2
+            className="relative z-10 whitespace-nowrap bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text font-black uppercase leading-[0.9] tracking-[-0.04em] text-transparent"
+            style={{
+              fontSize: 'clamp(2.75rem, 9vw, 6.5rem)',
+            }}
+          >
+            Build on
+          </h2>
+
+          {/* Outlined text */}
+          <h2
+            className="relative z-20 -mt-[0.5vw] whitespace-nowrap font-black uppercase leading-[0.9] tracking-[-0.04em] text-transparent"
+            style={{
+              fontSize: 'clamp(2.75rem, 9vw, 6.5rem)',
+              WebkitTextStroke: '1.5px #D7E2EA',
+            }}
+          >
+            A real base
+          </h2>
+
+        </div>
+      </FadeIn>
+
+
+      <div className="mx-auto mt-6 grid max-w-7xl gap-20 md:grid-cols-2 sm:mt-8">
         {/* Education */}
-        <div data-aos="fade-right">
-          <h3 className="mb-5 flex items-center gap-2 font-semibold text-white">
-            <GraduationCap className="text-blue-500" size={20} />
-            Education
-          </h3>
-          <div className="space-y-4">
+        <div>
+          <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-slate-500">Education</p>
+          <div className="border-t border-white/10">
             {education.map((edu, i) => (
-              <div
+              <FadeIn
                 key={edu.id}
-                className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-6"
-                data-aos="fade-up"
-                data-aos-delay={i * 100}
+                delay={i * 0.1}
+                y={20}
+                className="border-b border-white/10 py-7"
               >
-                <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-                  <h4 className="font-medium text-white">{edu.degree}</h4>
-                  {edu.current && <Badge label="Current" variant="green" />}
+                <div className="mb-1.5 flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="text-base font-semibold text-white sm:text-lg">{edu.degree}</h3>
+                  {edu.current && (
+                    <span className="w-fit flex-shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
+                      Current
+                    </span>
+                  )}
                 </div>
-                <p className="text-sm text-slate-300">{edu.institution}</p>
+                <p className="text-sm text-slate-400">{edu.institution}</p>
                 <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                  <span className="font-mono text-slate-400">{edu.period}</span>
-                  <span className="font-medium text-blue-400">{edu.score}</span>
+                  <span className="font-mono text-slate-500">{edu.period}</span>
+                  <span className="font-medium text-slate-300">{edu.score}</span>
                 </div>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </div>
 
         {/* Certifications */}
-        <div data-aos="fade-left" data-aos-delay="100">
-          <h3 className="mb-5 flex items-center gap-2 font-semibold text-white">
-            <Award className="text-blue-500" size={20} />
-            Certifications
-          </h3>
-          <div className="space-y-3">
+        <div>
+          <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-slate-500">Certifications</p>
+          <div className="border-t border-white/10">
             {certifications.map((cert, i) => (
-              <div
+              <FadeIn
                 key={cert.id}
-                className="flex items-center gap-4 rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5"
-                data-aos="fade-up"
-                data-aos-delay={i * 100}
+                delay={0.15 + i * 0.08}
+                y={20}
+                className="group flex items-center gap-4 border-b border-white/10 py-5"
               >
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
-                  <Award size={18} />
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-400 transition-colors group-hover:border-white/20 group-hover:text-white">
+                  <Award size={16} />
                 </div>
                 <div>
                   <h4 className="text-sm font-medium text-white">{cert.title}</h4>
-                  <p className="mt-0.5 text-xs text-slate-400">{cert.issuer}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{cert.issuer}</p>
                 </div>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 };
 

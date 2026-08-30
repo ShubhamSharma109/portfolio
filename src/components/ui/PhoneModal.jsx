@@ -15,12 +15,12 @@ const PhoneModal = ({ isOpen, onClose }) => {
     >
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
       <div
-        className="relative bg-slate-800 border border-slate-700 rounded-2xl p-8 w-full max-w-sm shadow-2xl"
+        className="relative bg-[#0c0c0c] rounded-2xl p-8 w-full max-w-sm shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
         >
           <X size={20} />
         </button>
